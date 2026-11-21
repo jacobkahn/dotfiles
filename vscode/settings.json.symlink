@@ -1,5 +1,4 @@
 {
-    "window.zoomLevel": 2,
     "workbench.colorTheme": "One Dark Pro",
     "workbench.iconTheme": "material-icon-theme",
     "editor.minimap.enabled": false,
@@ -34,10 +33,18 @@
         ".direnv",
         ".virtualenvs"
     ],
-    "workbench.editor.showTabs": true,
+    "workbench.editor.showTabs": "multiple",
     "javascript.updateImportsOnFileMove.enabled": "always",
     "editor.suggestSelection": "first",
     "vsintellicode.modify.editor.suggestSelection": "automaticallyOverrodeDefaultValue",
     "python.jediEnabled": false,
-    "python.languageServer": "Microsoft",
+    "python.languageServer": "Default",
+    "redhat.telemetry.enabled": true,
+    "vs-kubernetes": {
+        "vscode-kubernetes.helm-path-mac": "/Users/jacobkahn/.vs-kubernetes/tools/helm/darwin-arm64/helm",
+        "vscode-kubernetes.minikube-path-mac": "/Users/jacobkahn/.vs-kubernetes/tools/minikube/darwin-arm64/minikube"
+    },
+    "cmake.configureOnOpen": false,
+    "notebook.codeActionsOnSave": {},
+    "github.copilot.nextEditSuggestions.enabled": true,
 }
