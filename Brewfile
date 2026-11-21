@@ -1,52 +1,53 @@
-cask_args appdir: '/Applications'
-
-tap 'homebrew/bundle'
-
-# Core system utils and dev
-brew 'ack'
+# Core system utils
 brew 'coreutils'
 brew 'htop'
-brew 'openssl'
-brew 'readline'
+brew 'stow'
 brew 'tmux'
-brew 'wget'
-brew 'emacs'
 brew 'mosh'
+brew 'tree'
+brew 'watch'
+brew 'wget'
+brew 'ack'
+brew 'tcptraceroute'
 brew 'gh'
+brew 'awscli'
 
-# Language tools
-brew 'python3'
-# brew 'go'
-# C/Cpp
+# Editors
+brew 'emacs'
+
+# C/C++
 brew 'cmake'
 brew 'clang-format'
-# brew 'folly'
-# Ruby
-brew 'ruby-build'
-brew 'rbenv'
+brew 'open-mpi'
+
+# Python
+brew 'uv'
+brew 'micromamba'
+
 # JS
 brew 'node'
 brew 'yarn'
-# Database
-# brew 'mongodb'
-# brew 'postgresql'
-# brew 'mysql'
-# brew 'redis'
-# brew 'sqlite'
-# Libraries
-# brew 'opencv'
-# brew 'eigen'
-# Other frameworks and tools
-brew 'imagemagick'
+brew 'bun'
+brew 'typescript'
 
-# Applications, from cask
-# cask 'atom'
-# cask 'firefox'
-# cask 'google-chrome'
-# cask 'slack'
-# cask 'vlc'
-# cask 'visual-studio-code'
-# cask 'iterm2'
-# cask 'postman'
-# cask 'alfred'
-# cask 'docker'
+# ML
+brew 'hf'
+brew 'llama.cpp'
+brew 'ollama'
+brew 'arrayfire'
+brew 'onednn'
+
+# Media and data
+brew 'ffmpeg'
+brew 'exiftool'
+brew 'saxon'
+brew 'xidel'
+
+# Applications
+cask 'iterm2'
+cask 'alfred'
+cask 'rectangle'
+cask 'monitorcontrol'
+cask 'pearcleaner'
+cask 'claude-code'
+cask 'codex'

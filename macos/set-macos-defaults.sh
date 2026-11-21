@@ -1,16 +1,16 @@
+#!/bin/sh
+#
 # Defaults on macOS how I like them.
-# 
+#
 # Much taken from @holman and @mathiasbynens
 # https://github.com/mathiasbynens/dotfiles/blob/master/.macos
 # https://github.com/holman/dotfiles/blob/master/macos/set-defaults.sh
-# 
-# Executed on bootstrapping or dot
 
 # Disable press-and-hold for keys in favor of key repeat.
 defaults write -g ApplePressAndHoldEnabled -bool false
 
 # Always open everything in Finder's list view. This is important.
-defaults write com.apple.Finder FXPreferredViewStyle Nlsv
+defaults write com.apple.finder FXPreferredViewStyle Nlsv
 
 # Show the ~/Library folder.
 chflags nohidden ~/Library

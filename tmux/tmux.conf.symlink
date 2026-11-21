@@ -28,21 +28,15 @@ set-option -g allow-rename off
 
 ### Look ###
 setw -g clock-mode-colour colour5
-setw -g mode-attr bold
-setw -g mode-fg colour1
-setw -g mode-bg colour18
+setw -g mode-style 'fg=colour1,bg=colour18,bold'
 # Pane and borders
-set -g pane-border-bg default
-set -g pane-border-fg colour7
-set -g pane-active-border-bg default
-set -g pane-active-border-fg colour9
+set -g pane-border-style 'fg=colour7,bg=default'
+set -g pane-active-border-style 'fg=colour9,bg=default'
 # Status bar
 set -g status-position bottom
 set -g status-justify left
 # Color of bottom background bar
-set -g status-bg default
-set -g status-fg colour0
-set -g status-attr dim
+set -g status-style 'fg=colour0,bg=default,dim'
 set -g status-left ''
 # Clock
 set -g status-right '#[fg=colour233,bg=colour9,bold] #H #[fg=colour233,bg=colour9,bold] %m/%d #[fg=colour233,bg=colour9,bold] %H:%M:%S '
@@ -51,18 +45,15 @@ set -g status-left-length 20
 
 # Tabs in status bar
 # Numbers next to tabs
-setw -g window-status-current-fg colour9
-setw -g window-status-current-bg colour21
-setw -g window-status-current-attr bold
+setw -g window-status-current-style 'fg=colour9,bg=colour21,bold'
 # Tab names
 setw -g window-status-current-format ' #I#[fg=colour249]:#[fg=colour255]#W#[fg=colour249]#F '
 # Items near unused tab items
-setw -g window-status-fg colour9
-setw -g window-status-bg colour18
-setw -g window-status-attr none
+setw -g window-status-style 'fg=colour9,bg=colour18,none'
 setw -g window-status-format ' #I#[fg=colour237]:#[fg=colour250]#W#[fg=colour244]#F '
 
-# Session/mosh things
-new-session
 set-option -g mouse on
 set -g history-limit 30000
+
+# Machine-specific overrides (not tracked)
+source-file -q ~/.tmux.local.conf

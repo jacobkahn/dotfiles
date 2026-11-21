@@ -1,9 +1,7 @@
 [include]
 	path = ~/.gitconfig.local
-[push]
-	default = simple
 [core]
-	editor = emacs
+	excludesfile = ~/.gitignore
 [filter "lfs"]
 	process = git-lfs filter-process
 	required = true

@@ -1,4 +1,4 @@
-alias mosh='mosh -6'
+# Attach to (or create) a persistent tmux session on a remote host
 mosh-dev() {
-  mosh -6 $1 -- tmux a
+  mosh "$1" -- tmux new-session -A -s main
 }
