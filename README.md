@@ -1,38 +1,27 @@
 # dotfiles
 
-My dotfiles, for macOS and Linux, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+My dotfiles for macOS and Linux, linked with [GNU Stow](https://www.gnu.org/software/stow/).
 
-## install
 ```
 git clone https://github.com/jacobkahn/dotfiles.git ~/.dotfiles
-~/.dotfiles/install
+~/.dotfiles/install [--no-deps] [--ml] [--personal]
 ```
 
-`install` is safe to re-run. On macOS it installs Homebrew, everything in the
-`Brewfile`, and sets macOS defaults; everywhere it installs Oh My Zsh, links
-configs, and writes local files. Pass `--no-deps` to skip package installs,
-e.g. on a machine where you can't or don't want to install software.
-
-If `stow` isn't available, `install` falls back to plain symlinks.
+`install` is safe to re-run. On macOS it installs Homebrew, the `Brewfile`
+(plus `Brewfile.ml` / `Brewfile.personal` with `--ml` / `--personal`), and
+macOS defaults. Everywhere, it installs Oh My Zsh and links configs.
+`--no-deps` skips all package installs.
 
 ## layout
-- **zsh/, git/, tmux/, emacs/, clang-format/**: Stow packages. Each mirrors
-  `$HOME`, e.g. `tmux/.config/tmux/tmux.conf` is linked to
-  `~/.config/tmux/tmux.conf`. To add a config, put it in a package at its
-  path relative to `$HOME`, and add new packages to `PACKAGES` in `install`.
-- **zsh/.config/zsh/**: `zshrc` is the main shell config; every `*.zsh` file
-  next to it is sourced after Oh My Zsh.
+- **zsh/, git/, tmux/, emacs/, clang-format/**: Stow packages, each
+  mirroring `$HOME`. New packages go in `PACKAGES` in `install`.
+- **zsh/.config/zsh/**: `zshrc`, plus every `*.zsh` next to it.
 - **vscode/settings.json**: linked to VS Code's per-OS settings location.
-- **Brewfile**: Homebrew packages and apps (macOS).
-- **macos/**: macOS defaults.
 
-## machine-specific config
-These local files are never tracked. Keep anything work-specific in them,
-not in this repo.
+## local files
+Untracked and machine-specific; work-specific config goes here, not in
+this repo.
 
-- `~/.zshrc`: a stub written by `install` that sources the shared config.
-  Add machine-specific settings below that line; tool installers (`conda
-  init`, etc.) append here too.
-- `~/.gitconfig.local`: git identity and credential helper. `install` prompts
-  for it on first run.
+- `~/.zshrc`: sources the shared config; add settings below it.
+- `~/.gitconfig.local`: git identity and credential helper.
 - `~/.tmux.local.conf`: tmux overrides.

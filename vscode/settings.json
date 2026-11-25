@@ -14,7 +14,7 @@
         "editor.tabSize": 2
     },
     "C_Cpp.intelliSenseEngine": "default",
-    "C_Cpp.default.cppStandard": "c++14",
+    "C_Cpp.default.cppStandard": "c++17",
     "cmake.configureOnOpen": false,
 
     "[javascript]": {

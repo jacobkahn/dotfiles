@@ -1,5 +1,3 @@
-# Global ignores live next to this file in ~/.config/git/ignore, which git
-# reads by default. Identity and credentials are machine-specific:
 [include]
 	path = ~/.gitconfig.local
 [filter "lfs"]

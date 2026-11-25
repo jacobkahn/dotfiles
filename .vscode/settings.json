@@ -1,6 +1,6 @@
 {
     "files.associations": {
         "**/zsh/.config/zsh/zshrc": "shellscript",
-        "Brewfile": "ruby"
+        "Brewfile*": "ruby"
     }
 }

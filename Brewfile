@@ -18,7 +18,6 @@ brew 'emacs'
 # C/C++
 brew 'cmake'
 brew 'clang-format'
-brew 'open-mpi'
 
 # Python
 brew 'uv'
@@ -29,13 +28,6 @@ brew 'node'
 brew 'yarn'
 brew 'bun'
 brew 'typescript'
-
-# ML
-brew 'hf'
-brew 'llama.cpp'
-brew 'ollama'
-brew 'arrayfire'
-brew 'onednn'
 
 # Media and data
 brew 'ffmpeg'
@@ -49,5 +41,3 @@ cask 'alfred'
 cask 'rectangle'
 cask 'monitorcontrol'
 cask 'pearcleaner'
-cask 'claude-code'
-cask 'codex'

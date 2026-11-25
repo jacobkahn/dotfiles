@@ -68,7 +68,7 @@
 ;; make toggleable in individual buffers
 (global-set-key (kbd "C-c C-w") 'subword-mode)
 
-;; Integrations shipped with clang-format/cmake (Homebrew or distro packages)
+;; clang-format.el and cmake-mode.el, from Homebrew or distro packages
 (dolist (dir (append '("/opt/homebrew/share/clang"
                        "/usr/local/share/clang"
                        "/opt/homebrew/share/emacs/site-lisp/cmake"

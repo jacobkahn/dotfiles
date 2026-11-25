@@ -1,19 +1,10 @@
-# Shared zsh config, sourced from ~/.zshrc (written by ~/.dotfiles/install).
-# Machine-specific settings go in ~/.zshrc after the line that sources this.
-
-# shortcut to this dotfiles path is $DOTFILES
 export DOTFILES=$HOME/.dotfiles
-
-# before we do anything else
 export EDITOR='emacs -nw'
 export VISUAL=$EDITOR
 export LANG=${LANG:-en_US.UTF-8}
-
-# projects folder
 export PROJECTS=~/Documents/Projects
 
-#### PATH ####
-# Homebrew (Apple silicon, Intel macOS, Linux)
+# Homebrew
 () {
   local brew
   for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
@@ -27,31 +18,28 @@ export PROJECTS=~/Documents/Projects
 typeset -U path
 path=($HOME/.local/bin $HOME/.cargo/bin(N/) $path)
 
-#### Oh My Zsh ####
+# Oh My Zsh
 export ZSH=$HOME/.oh-my-zsh
 if [[ -r $ZSH/oh-my-zsh.sh ]]
 then
   ZSH_THEME="robbyrussell"
   plugins=(git virtualenv)
   source $ZSH/oh-my-zsh.sh
-  # Make sure that Python virtualenv prompts appear
+  # The virtualenv plugin hides the venv prompt; show it
   export VIRTUAL_ENV_DISABLE_PROMPT=
 else
   autoload -Uz compinit
   compinit
 fi
 
-# Better history
-# Credits to https://coderwall.com/p/jpj_6q/zsh-better-history-searching-with-arrow-keys
+# Up/down search history by prefix
 autoload -U up-line-or-beginning-search
 autoload -U down-line-or-beginning-search
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
-bindkey "^[[A" up-line-or-beginning-search # Up
-bindkey "^[[B" down-line-or-beginning-search # Down
+bindkey "^[[A" up-line-or-beginning-search
+bindkey "^[[B" down-line-or-beginning-search
 
-#### Tools ####
-# micromamba
 if (( $+commands[micromamba] ))
 then
   export MAMBA_EXE=$commands[micromamba]
@@ -59,7 +47,7 @@ then
   eval "$($MAMBA_EXE shell hook --shell zsh --root-prefix $MAMBA_ROOT_PREFIX)"
 fi
 
-# Aliases and functions; loaded after Oh My Zsh so these take precedence
+# After Oh My Zsh so these take precedence
 for file in ~/.config/zsh/*.zsh(N)
 do
   source $file
