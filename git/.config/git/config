@@ -1,7 +1,7 @@
+# Global ignores live next to this file in ~/.config/git/ignore, which git
+# reads by default. Identity and credentials are machine-specific:
 [include]
 	path = ~/.gitconfig.local
-[core]
-	excludesfile = ~/.gitignore
 [filter "lfs"]
 	process = git-lfs filter-process
 	required = true

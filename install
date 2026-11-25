@@ -1,20 +1,134 @@
 #!/usr/bin/env bash
 #
-# Run all dotfiles installers.
+# Set up dotfiles on this machine. Safe to re-run.
+#
+#   ./install            install packages (macOS), link configs, write local files
+#   ./install --no-deps  skip package installs
 
-set -e
+set -euo pipefail
 
-# Run Homebrew through the Brewfile
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    read -p "     Run brew bundle? y/n " -n 1 -r
-    if [[ $REPLY =~ ^[Yy]$ ]]
+DOTFILES=$(cd "$(dirname "$0")" && pwd -P)
+# Stow packages: each directory mirrors $HOME
+PACKAGES=(zsh git tmux emacs clang-format)
+
+info () {
+  printf "  [ \033[00;34m..\033[0m ] %s\n" "$*"
+}
+
+warn () {
+  printf "  [ \033[0;33m!!\033[0m ] %s\n" "$*" >&2
+}
+
+install_deps=true
+for arg in "$@"
+do
+  case "$arg" in
+    -n|--no-deps) install_deps=false;;
+    *) echo "usage: $0 [--no-deps]" >&2; exit 1;;
+  esac
+done
+
+# Symlink $1 to $2 without clobbering a real file
+link () {
+  local src=$1 dst=$2
+  if [ -e "$dst" ] && [ ! -L "$dst" ]
+  then
+    warn "$dst exists and is not a symlink; skipping"
+    return
+  fi
+  mkdir -p "$(dirname "$dst")"
+  ln -sfn "$src" "$dst"
+}
+
+##### Dependencies #####
+if $install_deps
+then
+  if [[ "$OSTYPE" == darwin* ]]
+  then
+    if ! command -v brew >/dev/null
     then
-        echo "› brew bundle"
-        brew bundle
+      info "installing Homebrew"
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
     fi
-else
-    echo "Not on macOS - skipping brew bundle."
+    info "brew bundle"
+    brew bundle --file="$DOTFILES/Brewfile"
+    info "setting macOS defaults"
+    "$DOTFILES/macos/set-macos-defaults.sh"
+  fi
+
+  if [ ! -d "$HOME/.oh-my-zsh" ]
+  then
+    info "installing Oh My Zsh"
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+  fi
 fi
 
-# find the installers and run them iteratively
-find . -name install.sh | while read installer ; do sh -c "${installer}" ; done
+##### Configs #####
+info "linking configs"
+if command -v stow >/dev/null
+then
+  # --no-folding links files, not directories, so tools writing into
+  # e.g. ~/.emacs.d don't write into this repo
+  stow --dir="$DOTFILES" --target="$HOME" --no-folding --restow "${PACKAGES[@]}"
+else
+  warn "stow not found; falling back to plain symlinks"
+  for pkg in "${PACKAGES[@]}"
+  do
+    (cd "$DOTFILES/$pkg" && find . -type f) | while read -r file
+    do
+      link "$DOTFILES/$pkg/${file#./}" "$HOME/${file#./}"
+    done
+  done
+fi
+
+# VS Code's settings location differs per OS, so link it directly
+if [[ "$OSTYPE" == darwin* ]]
+then
+  vscode_dir="$HOME/Library/Application Support/Code/User"
+else
+  vscode_dir="$HOME/.config/Code/User"
+fi
+if [ -d "$vscode_dir" ]
+then
+  link "$DOTFILES/vscode/settings.json" "$vscode_dir/settings.json"
+fi
+
+##### Local, untracked files #####
+# ~/.zshrc is a local stub so that tool installers (conda init, etc.)
+# append to it rather than to this repo
+zshrc_line='source ~/.config/zsh/zshrc'
+if [ ! -e "$HOME/.zshrc" ] || [ -L "$HOME/.zshrc" ]
+then
+  rm -f "$HOME/.zshrc"
+  cat > "$HOME/.zshrc" <<EOF
+# Shared config lives in ~/.dotfiles. Machine-specific settings go below.
+$zshrc_line
+EOF
+  info "wrote ~/.zshrc"
+elif ! grep -qxF "$zshrc_line" "$HOME/.zshrc"
+then
+  warn "~/.zshrc exists; add this line near its top: $zshrc_line"
+fi
+
+# Git identity and credentials
+if [ ! -e "$HOME/.gitconfig.local" ]
+then
+  if [ -t 0 ]
+  then
+    read -rp "  git author name: " git_name
+    read -rp "  git author email: " git_email
+    {
+      printf '[user]\n\tname = %s\n\temail = %s\n' "$git_name" "$git_email"
+      if [[ "$OSTYPE" == darwin* ]]
+      then
+        printf '[credential]\n\thelper = osxkeychain\n'
+      fi
+    } > "$HOME/.gitconfig.local"
+    info "wrote ~/.gitconfig.local"
+  else
+    warn "no ~/.gitconfig.local; create one with your [user] name and email"
+  fi
+fi
+
+info "done"

@@ -1,34 +1,38 @@
 # dotfiles
-My dotfiles and configuration files, and an easy boostrapping framework to install dependencies, applications, preferences on a system.
 
-With help from @holman's dotfiles, with inspiration by @mathiasbynens and others.
-
-## layout
-- **bin/**: Anything in `bin/` will get added to your `$PATH` and be made
-  available everywhere.
-- **Brewfile**: List of apps/dependencies for [Homebrew Cask](http://caskroom.io) to install. Can and should be modified as needed before setup.
-- **\[topic\]/\*.zsh**: Any files throughout the projectending in `.zsh` get loaded into the shell
-  environment.
-- **\[topic\]/path.zsh**: Any file named `path.zsh` is loaded first and is
-  expected to setup `$PATH` or similar.
-- **\[topic\]/completion.zsh**: Any file named `completion.zsh` is loaded
-  last and is expected to setup autocomplete. Optional.
-- **\[topic\]/\*.symlink**: Any files ending in `*.symlink` get symlinked into
-  your `$HOME`. This is so you can keep all of those versioned in your dotfiles
-  but still keep those autoloaded files in your home directory. These get
-  symlinked in when you run `script/bootstrap`. To specify a **custom symlink location** for a file called `myfile.symlink`, simply create a script file in the same directory called `myfile.loc`, which prints (e.g. `echo`) the complete path to link to. This can be OS-specific.
-
+My dotfiles, for macOS and Linux, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 ## install
 ```
 git clone https://github.com/jacobkahn/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
-script/bootstrap
+~/.dotfiles/install
 ```
 
-Bootstrapping symlinks files in `.dotfiles` to the home directory. Modifications should happen within `~/.dotfiles`.
+`install` is safe to re-run. On macOS it installs Homebrew, everything in the
+`Brewfile`, and sets macOS defaults; everywhere it installs Oh My Zsh, links
+configs, and writes local files. Pass `--no-deps` to skip package installs,
+e.g. on a machine where you can't or don't want to install software.
 
-`zsh/zshrc.symlink` is responsible for paths, which may need machine-specific changes.
+If `stow` isn't available, `install` falls back to plain symlinks.
 
-`dot` installs dependencies, sets OS defaults, etc. Can be run regularly to refresh and update.
+## layout
+- **zsh/, git/, tmux/, emacs/, clang-format/**: Stow packages. Each mirrors
+  `$HOME`, e.g. `tmux/.config/tmux/tmux.conf` is linked to
+  `~/.config/tmux/tmux.conf`. To add a config, put it in a package at its
+  path relative to `$HOME`, and add new packages to `PACKAGES` in `install`.
+- **zsh/.config/zsh/**: `zshrc` is the main shell config; every `*.zsh` file
+  next to it is sourced after Oh My Zsh.
+- **vscode/settings.json**: linked to VS Code's per-OS settings location.
+- **Brewfile**: Homebrew packages and apps (macOS).
+- **macos/**: macOS defaults.
 
+## machine-specific config
+These local files are never tracked. Keep anything work-specific in them,
+not in this repo.
+
+- `~/.zshrc`: a stub written by `install` that sources the shared config.
+  Add machine-specific settings below that line; tool installers (`conda
+  init`, etc.) append here too.
+- `~/.gitconfig.local`: git identity and credential helper. `install` prompts
+  for it on first run.
+- `~/.tmux.local.conf`: tmux overrides.

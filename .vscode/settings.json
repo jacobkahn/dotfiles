@@ -1,8 +1,6 @@
 {
     "files.associations": {
-        "*.json.symlink": "jsonc",
-        "*.symlink": "shellscript",
-        "**/bin/*": "shellscript",
-        "*.loc": "shellscript",
+        "**/zsh/.config/zsh/zshrc": "shellscript",
+        "Brewfile": "ruby"
     }
 }
