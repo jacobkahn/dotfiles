@@ -1,4 +1,5 @@
 cask 'alfred'
 cask 'pearcleaner'
+cask 'docker-desktop'
 cask 'claude-code'
 cask 'codex'

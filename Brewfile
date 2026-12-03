@@ -33,11 +33,9 @@ brew 'yarn'
 brew 'bun'
 brew 'typescript'
 
-# Media and data
+# Media
 brew 'ffmpeg'
 brew 'exiftool'
-brew 'saxon'
-brew 'xidel'
 
 # Applications
 cask 'iterm2'

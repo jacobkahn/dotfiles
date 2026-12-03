@@ -3,16 +3,16 @@
 # Set up dotfiles on this machine. Safe to re-run.
 #
 #   --no-deps   skip package installs
-#   --ml        add the ml layer
 #   --personal  add the personal layer
+#   --reset     forget previously added layers
 #
-# Layer flags are saved and reused when none are passed.
+# Layers are saved and added to on each run.
 
 set -euo pipefail
 
 DOTFILES=$(cd "$(dirname "$0")" && pwd -P)
 PACKAGES=(zsh git tmux emacs clang-format)
-ALL_LAYERS=(ml personal)
+ALL_LAYERS=(personal)
 LAYERS_FILE="$HOME/.config/dotfiles/layers"
 
 info () {
@@ -24,30 +24,41 @@ warn () {
 }
 
 usage () {
-  echo "usage: $0 [--no-deps] [--ml] [--personal]" >&2
+  echo "usage: $0 [--no-deps] [--personal] [--reset]" >&2
   exit 1
 }
 
 install_deps=true
-layers=()
+reset=false
+requested=()
 for arg in "$@"
 do
   case "$arg" in
     -n|--no-deps) install_deps=false;;
+    --reset) reset=true;;
     --*) [[ " ${ALL_LAYERS[*]} " == *" ${arg#--} "* ]] || usage
-         layers+=("${arg#--}");;
+         requested+=("${arg#--}");;
     *) usage;;
   esac
 done
 
-if [ ${#layers[@]} -gt 0 ]
+if ! $reset && [ -r "$LAYERS_FILE" ]
 then
-  mkdir -p "$(dirname "$LAYERS_FILE")"
-  printf '%s\n' "${layers[@]}" > "$LAYERS_FILE"
-elif [ -r "$LAYERS_FILE" ]
-then
-  layers=($(cat "$LAYERS_FILE"))
+  requested=($(cat "$LAYERS_FILE") ${requested[@]+"${requested[@]}"})
 fi
+layers=()
+for layer in ${requested[@]+"${requested[@]}"}
+do
+  if [[ " ${ALL_LAYERS[*]} " != *" $layer "* ]]
+  then
+    warn "dropping unknown layer: $layer"
+  elif [[ " ${layers[*]-} " != *" $layer "* ]]
+  then
+    layers+=("$layer")
+  fi
+done
+mkdir -p "$(dirname "$LAYERS_FILE")"
+printf '%s\n' ${layers[@]+"${layers[@]}"} > "$LAYERS_FILE"
 info "layers: core ${layers[*]-}"
 
 # Files from core plus each selected layer, e.g. `layer_files Brewfile`
