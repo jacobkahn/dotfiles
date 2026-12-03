@@ -14,6 +14,7 @@ brew 'ripgrep'
 brew 'jq'
 brew 'tcptraceroute'
 brew 'gh'
+brew 'git-lfs'
 brew 'awscli'
 
 # Editors
