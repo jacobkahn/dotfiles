@@ -20,8 +20,8 @@ The core is installed everywhere. Layers add to it:
 A layer is a directory that can contain:
 
 - `Brewfile`, `Aptfile`: packages.
-- `Brewfile.skip`: Brewfile entries not to install, e.g. ones another
-  package manager provides.
+- `Brewfile.skip`, `Aptfile.skip`: Brewfile or Aptfile entries not to
+  install, e.g. ones another package manager provides.
 - `setup`: an executable run after packages are installed.
 - `home/`: files linked into `$HOME`, e.g. `home/.config/zsh/work.zsh`.
 

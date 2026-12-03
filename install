@@ -163,12 +163,23 @@ then
   then
     info "apt-get update"
     sudo apt-get update -qq
+    # Aptfile entries that layers don't want or get from elsewhere
+    apt_skip=()
+    for dir in ${layer_dirs[@]+"${layer_dirs[@]}"}
+    do
+      [ -f "$dir/Aptfile.skip" ] || continue
+      while read -r pkg _
+      do
+        apt_skip+=("$pkg")
+      done < <(grep -v '^#' "$dir/Aptfile.skip" | grep .)
+    done
     apt_packages=()
     for dir in "$DOTFILES" ${layer_dirs[@]+"${layer_dirs[@]}"}
     do
       [ -f "$dir/Aptfile" ] || continue
-      while read -r pkg
+      while read -r pkg _
       do
+        contains "$pkg" ${apt_skip[@]+"${apt_skip[@]}"} && continue
         candidate=$(LC_ALL=C apt-cache policy "$pkg" 2>/dev/null | awk '/Candidate:/ {print $2}')
         if [ -n "$candidate" ] && [ "$candidate" != "(none)" ]
         then
