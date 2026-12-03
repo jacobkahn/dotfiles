@@ -34,9 +34,19 @@ clears them.
 - **zsh/.config/zsh/**: `zshrc`, plus every `*.zsh` next to it.
 - **Brewfile**, **Aptfile**: core packages.
 
-## Local Files
-Untracked and machine-specific; work-specific config goes here, not in
-this repo.
+## Extension Points
+Layers add config by linking files into these locations (via `home/`), which
+the core loads after its own:
+
+- `~/.config/zsh/*.zsh`: sourced alphabetically after the core aliases.
+  These can redefine core functions such as `mosh-dev` or `_git_prompt`
+  (the prompt's VCS segment).
+- `~/.config/tmux/conf.d/*.conf`
+- `~/.emacs.d/init.d/*.el`
+- `~/.config/git/layer.gitconfig`
+
+Machine-specific config goes in untracked local files, which override
+layers:
 
 - `~/.zshrc`: sources the shared config; add settings below it.
 - `~/.gitconfig.local`: git identity, signing key, credential helper.

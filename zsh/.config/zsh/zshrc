@@ -105,8 +105,10 @@ then
   _cached_source micromamba shell hook --shell zsh --root-prefix $MAMBA_ROOT_PREFIX
 fi
 
+# Core aliases, then drop-ins from layers
+source ~/.config/zsh/aliases.zsh
 for file in ~/.config/zsh/*.zsh(N-.)
 do
-  source $file
+  [[ $file == */aliases.zsh ]] || source $file
 done
 unset file

@@ -88,5 +88,9 @@
 ;; CMake
 (require 'cmake-mode nil t)
 
+;; Drop-ins from layers or this machine
+(dolist (file (file-expand-wildcards (locate-user-emacs-file "init.d/*.el")))
+  (load file nil t))
+
 (provide 'init)
 
