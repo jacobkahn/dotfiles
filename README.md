@@ -4,7 +4,7 @@ My dotfiles for macOS and Linux, linked with [GNU Stow](https://www.gnu.org/soft
 
 ```
 git clone https://github.com/jacobkahn/dotfiles.git ~/.dotfiles
-~/.dotfiles/install [--no-deps] [--personal] [--reset]
+~/.dotfiles/install [--no-deps] [--personal] [--overlay DIR] [--reset]
 ```
 
 `install` is safe to re-run. It installs packages (Homebrew on macOS, apt on
@@ -14,8 +14,17 @@ Linux), sets macOS defaults, and links configs. `--no-deps` skips packages.
 The core is installed everywhere. Layers add to it:
 
 - **personal/**: personal machines only.
+- **overlays**: layers kept outside this repo, e.g. a private work repo,
+  added with `--overlay DIR`.
 
-A layer directory can hold a `Brewfile`, an `Aptfile`, and configs to link.
+A layer is a directory that can contain:
+
+- `Brewfile`, `Aptfile`: packages.
+- `Brewfile.skip`: Brewfile entries not to install, e.g. ones another
+  package manager provides.
+- `setup`: an executable run after packages are installed.
+- `home/`: files linked into `$HOME`, e.g. `home/.config/zsh/work.zsh`.
+
 Layer flags add to those saved in `~/.config/dotfiles/layers`; `--reset`
 clears them.
 
