@@ -12,7 +12,6 @@ brew 'ack'
 brew 'fzf'
 brew 'ripgrep'
 brew 'jq'
-brew 'tcptraceroute'
 brew 'gh'
 brew 'git-lfs'
 brew 'awscli'
@@ -36,7 +35,6 @@ brew 'typescript'
 
 # Media
 brew 'ffmpeg'
-brew 'exiftool'
 
 # Applications
 cask 'iterm2'

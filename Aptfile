@@ -10,7 +10,6 @@ htop
 tree
 wget
 ack
-tcptraceroute
 gh
 awscli
 fzf
@@ -22,4 +21,3 @@ clang-format
 nodejs
 npm
 ffmpeg
-libimage-exiftool-perl
