@@ -1,5 +1,7 @@
 [include]
 	path = ~/.gitconfig.local
+	# Optional settings from a layer, e.g. conditional identities
+	path = ~/.config/git/layer.gitconfig
 [init]
 	defaultBranch = main
 [pull]
