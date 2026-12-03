@@ -32,7 +32,8 @@ clears them.
 - **zsh/, git/, tmux/, emacs/, clang-format/**: Stow packages, each
   mirroring `$HOME`. New packages go in `PACKAGES` in `install`.
 - **zsh/.config/zsh/**: `zshrc`, plus every `*.zsh` next to it.
-- **iterm/**: an iTerm profile (macOS): left Option as Meta, dark colors.
+- **iterm/**: an iTerm profile (macOS): left Option as Meta, and iTerm's
+  default colors (Regular), always in their dark variant.
   `install` makes it the default when iTerm isn't running.
 - **macos/**: macOS defaults, and Caps Lock as Control on every keyboard.
 - **Brewfile**, **Aptfile**: core packages.
@@ -42,8 +43,8 @@ Layers add config by linking files into these locations (via `home/`), which
 the core loads after its own:
 
 - `~/.config/zsh/*.zsh`: sourced alphabetically after the core aliases.
-  These can redefine core functions such as `mosh-dev` or `_git_prompt`
-  (the prompt's VCS segment).
+  These can redefine core functions such as `_git_prompt` (the prompt's VCS
+  segment).
 - `~/.config/tmux/conf.d/*.conf`
 - `~/.emacs.d/init.d/*.el`
 - `~/.config/git/layer.gitconfig`: loaded after `~/.gitconfig.local`, so
