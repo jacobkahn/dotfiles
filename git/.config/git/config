@@ -1,7 +1,3 @@
-[include]
-	path = ~/.gitconfig.local
-	# Optional settings from a layer, e.g. conditional identities
-	path = ~/.config/git/layer.gitconfig
 [init]
 	defaultBranch = main
 [pull]
@@ -28,3 +24,7 @@
 	smudge = git-lfs smudge -- %f
 [pager]
 	branch = false
+# Last, so they override the above: a layer's settings, then this machine's
+[include]
+	path = ~/.config/git/layer.gitconfig
+	path = ~/.gitconfig.local
