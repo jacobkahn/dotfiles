@@ -136,17 +136,6 @@ else
   done
 fi
 
-if [[ "$OSTYPE" == darwin* ]]
-then
-  vscode_dir="$HOME/Library/Application Support/Code/User"
-else
-  vscode_dir="$HOME/.config/Code/User"
-fi
-if [ -d "$vscode_dir" ]
-then
-  link "$DOTFILES/vscode/settings.json" "$vscode_dir/settings.json"
-fi
-
 ##### Local files #####
 # A stub, so tool installers append here instead of to the repo
 zshrc_line='source ~/.config/zsh/zshrc'
