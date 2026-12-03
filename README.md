@@ -1,4 +1,4 @@
-# dotfiles
+# Dotfiles
 
 My dotfiles for macOS and Linux, linked with [GNU Stow](https://www.gnu.org/software/stow/).
 
@@ -10,7 +10,7 @@ git clone https://github.com/jacobkahn/dotfiles.git ~/.dotfiles
 `install` is safe to re-run. It installs packages (Homebrew on macOS, apt on
 Linux), sets macOS defaults, and links configs. `--no-deps` skips packages.
 
-## layers
+## Layers
 The core is installed everywhere. Layers add to it:
 
 - **personal/**: personal machines only.
@@ -28,13 +28,13 @@ A layer is a directory that can contain:
 Layer flags add to those saved in `~/.config/dotfiles/layers`; `--reset`
 clears them.
 
-## layout
+## Layout
 - **zsh/, git/, tmux/, emacs/, clang-format/**: Stow packages, each
   mirroring `$HOME`. New packages go in `PACKAGES` in `install`.
 - **zsh/.config/zsh/**: `zshrc`, plus every `*.zsh` next to it.
 - **Brewfile**, **Aptfile**: core packages.
 
-## local files
+## Local Files
 Untracked and machine-specific; work-specific config goes here, not in
 this repo.
 
