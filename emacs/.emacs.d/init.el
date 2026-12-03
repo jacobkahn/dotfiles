@@ -88,6 +88,9 @@
 ;; CMake
 (require 'cmake-mode nil t)
 
+;; In tmux, copy kills to the system clipboard (OSC 52, which tmux forwards)
+(setq xterm-tmux-extra-capabilities '(modifyOtherKeys setSelection))
+
 ;; Drop-ins from layers or this machine
 (dolist (file (file-expand-wildcards (locate-user-emacs-file "init.d/*.el")))
   (load file nil t))

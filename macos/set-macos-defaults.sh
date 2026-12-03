@@ -28,10 +28,12 @@ cp "$(dirname "$0")/capslock-to-control.plist" "$agent"
 launchctl bootout "gui/$(id -u)" "$agent" 2>/dev/null
 launchctl bootstrap "gui/$(id -u)" "$agent"
 
-# Make the dotfiles iTerm profile the default. iTerm rewrites its settings
+# iTerm: make the dotfiles profile the default, and let terminal programs
+# (e.g. Emacs in tmux) copy to the clipboard. iTerm rewrites its settings
 # while running, so only when it isn't.
 if ! pgrep -xq iTerm2
 then
   profile="$(dirname "$0")/../iterm/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json"
   defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$(plutil -extract Profiles.0.Guid raw "$profile")"
+  defaults write com.googlecode.iterm2 AllowClipboardAccess -bool true
 fi
