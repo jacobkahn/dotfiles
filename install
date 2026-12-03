@@ -13,6 +13,10 @@ set -euo pipefail
 
 DOTFILES=$(cd "$(dirname "$0")" && pwd -P)
 PACKAGES=(zsh git tmux emacs clang-format)
+if [[ "$OSTYPE" == darwin* ]]
+then
+  PACKAGES+=(iterm)
+fi
 BUILTIN_LAYERS=(personal)
 LAYERS_FILE="$HOME/.config/dotfiles/layers"
 

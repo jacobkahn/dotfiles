@@ -19,3 +19,19 @@ defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
 # Require password immediately after sleep or screen saver begins
 defaults write com.apple.screensaver askForPassword -int 1
 defaults write com.apple.screensaver askForPasswordDelay -int 0
+
+# Caps Lock as Control on every keyboard, via a LaunchAgent that reapplies
+# it at login. (System Settings' Modifier Keys will still say "No Action".)
+agent=~/Library/LaunchAgents/dotfiles.capslock-to-control.plist
+mkdir -p ~/Library/LaunchAgents
+cp "$(dirname "$0")/capslock-to-control.plist" "$agent"
+launchctl bootout "gui/$(id -u)" "$agent" 2>/dev/null
+launchctl bootstrap "gui/$(id -u)" "$agent"
+
+# Make the dotfiles iTerm profile the default. iTerm rewrites its settings
+# while running, so only when it isn't.
+if ! pgrep -xq iTerm2
+then
+  profile="$(dirname "$0")/../iterm/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json"
+  defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$(plutil -extract Profiles.0.Guid raw "$profile")"
+fi

@@ -32,6 +32,9 @@ clears them.
 - **zsh/, git/, tmux/, emacs/, clang-format/**: Stow packages, each
   mirroring `$HOME`. New packages go in `PACKAGES` in `install`.
 - **zsh/.config/zsh/**: `zshrc`, plus every `*.zsh` next to it.
+- **iterm/**: an iTerm profile (macOS): left Option as Meta, dark colors.
+  `install` makes it the default when iTerm isn't running.
+- **macos/**: macOS defaults, and Caps Lock as Control on every keyboard.
 - **Brewfile**, **Aptfile**: core packages.
 
 ## Extension Points
