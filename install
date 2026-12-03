@@ -111,12 +111,6 @@ then
     info "apt-get install"
     sudo apt-get install -y -qq ${apt_packages[@]+"${apt_packages[@]}"}
   fi
-
-  if [ ! -d "$HOME/.oh-my-zsh" ]
-  then
-    info "installing Oh My Zsh"
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
-  fi
 fi
 
 ##### Configs #####
@@ -167,6 +161,10 @@ EOF
 elif ! grep -qxF "$zshrc_line" "$HOME/.zshrc"
 then
   warn "~/.zshrc exists; add this line near its top: $zshrc_line"
+fi
+if [ "$(basename "${SHELL:-}")" != zsh ]
+then
+  warn "login shell is ${SHELL:-unset}; switch with: chsh -s $(command -v zsh || echo zsh)"
 fi
 
 if [ ! -e "$HOME/.gitconfig.local" ]

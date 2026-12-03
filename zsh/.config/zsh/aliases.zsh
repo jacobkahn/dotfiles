@@ -7,6 +7,10 @@ alias dl="cd ~/Downloads"
 alias dt="cd ~/Desktop"
 alias p='cd $PROJECTS'
 
+alias l='ls -lah'
+alias ll='ls -lh'
+alias la='ls -lAh'
+
 alias e='emacs -nw'
 
 alias gac='git add -A && git commit -m'

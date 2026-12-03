@@ -9,7 +9,7 @@ git clone https://github.com/jacobkahn/dotfiles.git ~/.dotfiles
 
 `install` is safe to re-run. On macOS it installs Homebrew, the `Brewfile`
 (plus `Brewfile.ml` / `Brewfile.personal` with `--ml` / `--personal`), and
-macOS defaults. Everywhere, it installs Oh My Zsh and links configs.
+macOS defaults; on Linux, the `Aptfile`s via apt. Then it links configs.
 `--no-deps` skips all package installs.
 
 ## layout
