@@ -134,6 +134,7 @@ then
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
       eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
     fi
+    brew analytics off
     # Brewfile entries that layers get from elsewhere
     brew_skip=()
     cask_skip=()
