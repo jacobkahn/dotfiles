@@ -175,6 +175,10 @@ then
     read -rp "  git author email: " git_email
     {
       printf '[user]\n\tname = %s\n\temail = %s\n' "$git_name" "$git_email"
+      if [ -r "$HOME/.ssh/id_ed25519.pub" ]
+      then
+        printf '\tsigningkey = ~/.ssh/id_ed25519.pub\n[commit]\n\tgpgsign = true\n'
+      fi
       if [[ "$OSTYPE" == darwin* ]]
       then
         printf '[credential]\n\thelper = osxkeychain\n'
