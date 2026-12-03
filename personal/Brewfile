@@ -1,0 +1,4 @@
+cask 'alfred'
+cask 'pearcleaner'
+cask 'claude-code'
+cask 'codex'

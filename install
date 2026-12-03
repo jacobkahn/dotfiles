@@ -3,13 +3,17 @@
 # Set up dotfiles on this machine. Safe to re-run.
 #
 #   --no-deps   skip package installs
-#   --ml        also install Brewfile.ml
-#   --personal  also install Brewfile.personal
+#   --ml        add the ml layer
+#   --personal  add the personal layer
+#
+# Layer flags are saved and reused when none are passed.
 
 set -euo pipefail
 
 DOTFILES=$(cd "$(dirname "$0")" && pwd -P)
 PACKAGES=(zsh git tmux emacs clang-format)
+ALL_LAYERS=(ml personal)
+LAYERS_FILE="$HOME/.config/dotfiles/layers"
 
 info () {
   printf "  [ \033[00;34m..\033[0m ] %s\n" "$*"
@@ -19,17 +23,43 @@ warn () {
   printf "  [ \033[0;33m!!\033[0m ] %s\n" "$*" >&2
 }
 
+usage () {
+  echo "usage: $0 [--no-deps] [--ml] [--personal]" >&2
+  exit 1
+}
+
 install_deps=true
-brewfiles=(Brewfile)
+layers=()
 for arg in "$@"
 do
   case "$arg" in
     -n|--no-deps) install_deps=false;;
-    --ml) brewfiles+=(Brewfile.ml);;
-    --personal) brewfiles+=(Brewfile.personal);;
-    *) echo "usage: $0 [--no-deps] [--ml] [--personal]" >&2; exit 1;;
+    --*) [[ " ${ALL_LAYERS[*]} " == *" ${arg#--} "* ]] || usage
+         layers+=("${arg#--}");;
+    *) usage;;
   esac
 done
+
+if [ ${#layers[@]} -gt 0 ]
+then
+  mkdir -p "$(dirname "$LAYERS_FILE")"
+  printf '%s\n' "${layers[@]}" > "$LAYERS_FILE"
+elif [ -r "$LAYERS_FILE" ]
+then
+  layers=($(cat "$LAYERS_FILE"))
+fi
+info "layers: core ${layers[*]-}"
+
+# Files from core plus each selected layer, e.g. `layer_files Brewfile`
+layer_files () {
+  local layer
+  [ -f "$DOTFILES/$1" ] && echo "$DOTFILES/$1"
+  for layer in ${layers[@]+"${layers[@]}"}
+  do
+    [ -f "$DOTFILES/$layer/$1" ] && echo "$DOTFILES/$layer/$1"
+  done
+  return 0
+}
 
 # Symlink $1 to $2 without clobbering a real file
 link () {
@@ -54,13 +84,32 @@ then
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
       eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
     fi
-    for brewfile in "${brewfiles[@]}"
+    for brewfile in $(layer_files Brewfile)
     do
-      info "brew bundle $brewfile"
-      brew bundle --file="$DOTFILES/$brewfile"
+      info "brew bundle ${brewfile#$DOTFILES/}"
+      brew bundle --file="$brewfile"
     done
     info "setting macOS defaults"
     "$DOTFILES/macos/set-macos-defaults.sh"
+  elif command -v apt-get >/dev/null
+  then
+    info "apt-get update"
+    sudo apt-get update -qq
+    apt_packages=()
+    for aptfile in $(layer_files Aptfile)
+    do
+      while read -r pkg
+      do
+        if apt-cache show "$pkg" >/dev/null 2>&1
+        then
+          apt_packages+=("$pkg")
+        else
+          warn "apt: $pkg not available; skipping"
+        fi
+      done < <(grep -v '^#' "$aptfile" | grep .)
+    done
+    info "apt-get install"
+    sudo apt-get install -y -qq ${apt_packages[@]+"${apt_packages[@]}"}
   fi
 
   if [ ! -d "$HOME/.oh-my-zsh" ]
@@ -74,13 +123,19 @@ fi
 info "linking configs"
 if command -v stow >/dev/null
 then
-  # --no-folding: link files, not directories, so tools don't write into the repo
-  stow --dir="$DOTFILES" --target="$HOME" --no-folding --restow "${PACKAGES[@]}"
+  stow_opts=(--dir="$DOTFILES" --target="$HOME" --ignore='Brewfile|Aptfile'
+             # Link files, not directories, so tools don't write into the repo
+             --no-folding)
+  stow "${stow_opts[@]}" --restow "${PACKAGES[@]}" ${layers[@]+"${layers[@]}"}
+  for layer in "${ALL_LAYERS[@]}"
+  do
+    [[ " ${layers[*]-} " == *" $layer "* ]] || stow "${stow_opts[@]}" --delete "$layer"
+  done
 else
   warn "stow not found; falling back to plain symlinks"
-  for pkg in "${PACKAGES[@]}"
+  for pkg in "${PACKAGES[@]}" ${layers[@]+"${layers[@]}"}
   do
-    (cd "$DOTFILES/$pkg" && find . -type f) | while read -r file
+    (cd "$DOTFILES/$pkg" && find . -type f ! -name Brewfile ! -name Aptfile) | while read -r file
     do
       link "$DOTFILES/$pkg/${file#./}" "$HOME/${file#./}"
     done
