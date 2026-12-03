@@ -203,8 +203,22 @@ fi
 
 ##### Configs #####
 info "linking configs"
+pkg_dirs=("${PACKAGES[@]/#/$DOTFILES/}" ${layer_dirs[@]+"${layer_dirs[@]/%//home}"})
 if command -v stow >/dev/null
 then
+  # Remove the fallback's absolute links, which stow won't replace
+  for pkg_dir in "${pkg_dirs[@]}"
+  do
+    [ -d "$pkg_dir" ] || continue
+    (cd "$pkg_dir" && find . -type f) | while read -r file
+    do
+      dst="$HOME/${file#./}"
+      if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$pkg_dir/${file#./}" ]
+      then
+        rm "$dst"
+      fi
+    done
+  done
   # --no-folding: link files, not directories, so tools don't write into the repo
   stow --dir="$DOTFILES" --target="$HOME" --no-folding --restow "${PACKAGES[@]}"
   for layer in ${previous[@]+"${previous[@]}"}
@@ -221,7 +235,7 @@ then
   done
 else
   warn "stow not found; falling back to plain symlinks"
-  for pkg_dir in "${PACKAGES[@]/#/$DOTFILES/}" ${layer_dirs[@]+"${layer_dirs[@]/%//home}"}
+  for pkg_dir in "${pkg_dirs[@]}"
   do
     [ -d "$pkg_dir" ] || continue
     (cd "$pkg_dir" && find . -type f) | while read -r file
@@ -246,9 +260,17 @@ elif ! grep -qxF "$zshrc_line" "$HOME/.zshrc"
 then
   warn "~/.zshrc exists; add this line near its top: $zshrc_line"
 fi
-if [ "$(basename "${SHELL:-}")" != zsh ]
+# The account's login shell; $SHELL can be inherited from elsewhere
+if [[ "$OSTYPE" == darwin* ]]
 then
-  warn "login shell is ${SHELL:-unset}; switch with: chsh -s $(command -v zsh || echo zsh)"
+  login_shell=$(dscl . -read "/Users/$(id -un)" UserShell 2>/dev/null | awk '{print $2}')
+else
+  login_shell=$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)
+fi
+login_shell=${login_shell:-${SHELL:-}}
+if [ "$(basename "$login_shell")" != zsh ]
+then
+  warn "login shell is ${login_shell:-unknown}; switch with: chsh -s $(command -v zsh || echo zsh) (managed accounts may need another way)"
 fi
 
 if [ ! -e "$HOME/.gitconfig.local" ]
