@@ -100,7 +100,8 @@ then
     do
       while read -r pkg
       do
-        if apt-cache show "$pkg" >/dev/null 2>&1
+        candidate=$(LC_ALL=C apt-cache policy "$pkg" 2>/dev/null | awk '/Candidate:/ {print $2}')
+        if [ -n "$candidate" ] && [ "$candidate" != "(none)" ]
         then
           apt_packages+=("$pkg")
         else
@@ -109,7 +110,7 @@ then
       done < <(grep -v '^#' "$aptfile" | grep .)
     done
     info "apt-get install"
-    sudo apt-get install -y -qq ${apt_packages[@]+"${apt_packages[@]}"}
+    sudo apt-get install -y -qq --no-install-recommends ${apt_packages[@]+"${apt_packages[@]}"} </dev/null
   fi
 fi
 
