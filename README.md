@@ -43,10 +43,12 @@ the core loads after its own:
   (the prompt's VCS segment).
 - `~/.config/tmux/conf.d/*.conf`
 - `~/.emacs.d/init.d/*.el`
-- `~/.config/git/layer.gitconfig`
+- `~/.config/git/layer.gitconfig`: loaded after `~/.gitconfig.local`, so
+  conditional rules (`includeIf`, e.g. an identity per directory) can
+  refine that machine's defaults. Override one repo with `git config` in it.
 
-Machine-specific config goes in untracked local files, which override
-layers:
+Machine-specific config goes in untracked local files. Except for git
+(above), these override layers:
 
 - `~/.zshrc`: sources the shared config; add settings below it.
 - `~/.gitconfig.local`: git identity, signing key, credential helper.

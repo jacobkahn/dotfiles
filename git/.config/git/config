@@ -24,7 +24,8 @@
 	smudge = git-lfs smudge -- %f
 [pager]
 	branch = false
-# Last, so they override the above: a layer's settings, then this machine's
+# Last, so they override the above. The layer comes after this machine's
+# defaults so its conditional rules (includeIf) can refine them.
 [include]
-	path = ~/.config/git/layer.gitconfig
 	path = ~/.gitconfig.local
+	path = ~/.config/git/layer.gitconfig
