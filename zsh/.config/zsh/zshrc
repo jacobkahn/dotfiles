@@ -53,7 +53,7 @@ bindkey '^[[H' beginning-of-line
 bindkey '^[[F' end-of-line
 bindkey '^[[1;5C' forward-word
 bindkey '^[[1;5D' backward-word
-# Alt+arrows: as tmux sends them, and as Esc+ prefixed arrows
+# Alt+arrows outside tmux (inside, tmux uses them to switch panes)
 bindkey '^[[1;3C' forward-word
 bindkey '^[[1;3D' backward-word
 bindkey '^[^[[C' forward-word
