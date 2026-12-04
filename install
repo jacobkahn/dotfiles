@@ -275,7 +275,14 @@ fi
 login_shell=${login_shell:-${SHELL:-}}
 if [ "$(basename "$login_shell")" != zsh ]
 then
-  warn "login shell is ${login_shell:-unknown}; switch with: chsh -s $(command -v zsh || echo zsh) (managed accounts may need another way)"
+  zsh_path=$(command -v zsh || true)
+  if [ -n "$zsh_path" ] && [ -t 0 ]
+  then
+    info "changing login shell from ${login_shell:-unknown} to $zsh_path"
+    chsh -s "$zsh_path" || warn "chsh failed; set your login shell to $zsh_path another way"
+  else
+    warn "login shell is ${login_shell:-unknown}; switch with: chsh -s ${zsh_path:-zsh}"
+  fi
 fi
 
 if [ ! -e "$HOME/.gitconfig.local" ]
