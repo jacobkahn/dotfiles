@@ -29,14 +29,26 @@ Layer flags add to those saved in `~/.config/dotfiles/layers`; `--reset`
 clears them.
 
 ## Layout
-- **zsh/, git/, tmux/, emacs/, clang-format/**: Stow packages, each
-  mirroring `$HOME`. New packages go in `PACKAGES` in `install`.
+- **zsh/, git/, tmux/, emacs/, clang-format/, libedit/**: Stow packages,
+  each mirroring `$HOME`. New packages go in `PACKAGES` in `install`.
 - **zsh/.config/zsh/**: `zshrc`, plus every `*.zsh` next to it.
 - **iterm/**: an iTerm profile (macOS): left Option as Meta, and iTerm's
   default colors (Regular), always in their dark variant.
   `install` makes it the default when iTerm isn't running.
 - **macos/**: macOS defaults, and Caps Lock as Control on every keyboard.
 - **Brewfile**, **Aptfile**: core packages.
+
+## Keys
+Caps Lock is Control, and iTerm's left Option is Alt (Meta).
+
+- **Move by word**: Ctrl+arrows or Alt+B/F in zsh, Emacs, and libedit
+  programs (e.g. sqlite3). Alt+arrows also work outside tmux. In Emacs,
+  Ctrl+Up/Down move by paragraph and Shift selects.
+- **tmux**: the prefix is Ctrl+Q (press it twice to send Ctrl+Q to the
+  program). Alt+arrows or prefix + arrows switch panes, prefix +
+  Shift+Left/Right switch windows, and prefix + h/v split.
+- **macOS**: `install` turns off the Ctrl+arrow shortcuts (Mission Control,
+  Spaces) and Ctrl+Space (input source), so they reach the terminal.
 
 ## Extension Points
 Layers add config by linking files into these locations (via `home/`), which
