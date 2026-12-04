@@ -12,7 +12,7 @@
 set -euo pipefail
 
 DOTFILES=$(cd "$(dirname "$0")" && pwd -P)
-PACKAGES=(zsh git tmux emacs clang-format)
+PACKAGES=(zsh git tmux emacs clang-format libedit)
 if [[ "$OSTYPE" == darwin* ]]
 then
   PACKAGES+=(iterm)

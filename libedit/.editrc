@@ -1,0 +1,7 @@
+# Ctrl+arrows and Alt+arrows move by word, as in zsh
+bind "\e[1;5C" em-next-word
+bind "\e[1;5D" ed-prev-word
+bind "\e[1;3C" em-next-word
+bind "\e[1;3D" ed-prev-word
+bind "\e\e[C" em-next-word
+bind "\e\e[D" ed-prev-word
