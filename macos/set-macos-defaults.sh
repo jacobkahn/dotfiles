@@ -13,9 +13,10 @@ chflags nohidden ~/Library
 defaults write NSGlobalDomain KeyRepeat -int 1
 defaults write NSGlobalDomain InitialKeyRepeat -int 25
 
-# Leave Ctrl+Up/Down to apps (e.g. paragraph movement in Emacs): turn off
-# their Mission Control and Application windows shortcuts.
-for hotkey in "32 126" "33 125"
+# Leave Ctrl+arrows to apps (e.g. word movement in zsh, paragraph movement in
+# Emacs): turn off their Mission Control, Application windows, and
+# Spaces left/right shortcuts. Pairs are "shortcut-id key-code".
+for hotkey in "32 126" "33 125" "79 123" "81 124"
 do
   set -- $hotkey
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
