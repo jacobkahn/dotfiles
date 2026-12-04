@@ -209,6 +209,29 @@ fi
 ##### Configs #####
 info "linking configs"
 pkg_dirs=("${PACKAGES[@]/#/$DOTFILES/}" ${layer_dirs[@]+"${layer_dirs[@]/%//home}"})
+dropped_dirs=()
+for layer in ${previous[@]+"${previous[@]}"}
+do
+  contains "$layer" ${layers[@]+"${layers[@]}"} || dropped_dirs+=("$(layer_dir "$layer")/home")
+done
+
+# List the files from these package dirs that are linked into $HOME
+linked () {
+  local pkg_dir file
+  for pkg_dir in "$@"
+  do
+    [ -d "$pkg_dir" ] || continue
+    (cd "$pkg_dir" && find . -type f) | while read -r file
+    do
+      if [ "$HOME/${file#./}" -ef "$pkg_dir/${file#./}" ]
+      then
+        echo "~/${file#./}"
+      fi
+    done
+  done | sort
+}
+linked_before=$(linked "${pkg_dirs[@]}" ${dropped_dirs[@]+"${dropped_dirs[@]}"})
+
 if command -v stow >/dev/null
 then
   # Remove the fallback's absolute links, which stow won't replace
@@ -249,6 +272,17 @@ else
     done
   done
 fi
+
+# Report only what this run changed
+linked_after=$(linked "${pkg_dirs[@]}" ${dropped_dirs[@]+"${dropped_dirs[@]}"})
+while read -r file
+do
+  [ -n "$file" ] && info "linked $file"
+done < <(comm -13 <(echo "$linked_before") <(echo "$linked_after"))
+while read -r file
+do
+  [ -n "$file" ] && info "unlinked $file"
+done < <(comm -23 <(echo "$linked_before") <(echo "$linked_after"))
 
 ##### Local files #####
 # A stub, so tool installers append here instead of to the repo
