@@ -275,13 +275,23 @@ fi
 login_shell=${login_shell:-${SHELL:-}}
 if [ "$(basename "$login_shell")" != zsh ]
 then
-  zsh_path=$(command -v zsh || true)
-  if [ -n "$zsh_path" ] && [ -t 0 ]
+  # chsh only accepts shells listed in /etc/shells; use the first that exists
+  zsh_path=$(grep -E '^/.*/zsh$' /etc/shells 2>/dev/null | while read -r shell
+    do
+      [ -x "$shell" ] && { echo "$shell"; break; }
+    done || true)
+  if [ -z "$zsh_path" ]
   then
-    info "changing login shell from ${login_shell:-unknown} to $zsh_path"
-    chsh -s "$zsh_path" || warn "chsh failed; set your login shell to $zsh_path another way"
+    warn "login shell is ${login_shell:-unknown}, and /etc/shells lists no installed zsh to switch to"
+  elif [ -t 0 ]
+  then
+    read -rp "  change login shell from ${login_shell:-unknown} to $zsh_path? [y/N] " answer
+    case "$answer" in
+      [yY]*) chsh -s "$zsh_path" || warn "chsh failed; set your login shell to $zsh_path another way";;
+      *) warn "login shell is ${login_shell:-unknown}; switch with: chsh -s $zsh_path";;
+    esac
   else
-    warn "login shell is ${login_shell:-unknown}; switch with: chsh -s ${zsh_path:-zsh}"
+    warn "login shell is ${login_shell:-unknown}; switch with: chsh -s $zsh_path"
   fi
 fi
 
