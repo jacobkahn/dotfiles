@@ -1,0 +1,13 @@
+name: check
+on: [push, pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh stow
+      - run: shellcheck -S warning install macos/set-macos-defaults.sh
+      - run: for f in zsh/.config/zsh/*; do zsh -n "$f"; done
+      - name: install --no-deps into an empty HOME
+        run: HOME=$(mktemp -d) ./install --no-deps --personal </dev/null
