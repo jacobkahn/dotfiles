@@ -319,7 +319,7 @@ then
     warn "login shell is ${login_shell:-unknown}, and /etc/shells lists no installed zsh to switch to"
   elif [ -t 0 ]
   then
-    read -rp "  change login shell from ${login_shell:-unknown} to $zsh_path? [y/N] " answer
+    read -rp "  change login shell from ${login_shell:-unknown} to $zsh_path? [y/N] " answer || { echo; answer=; }
     case "$answer" in
       [yY]*) chsh -s "$zsh_path" || warn "chsh failed; set your login shell to $zsh_path another way";;
       *) warn "login shell is ${login_shell:-unknown}; switch with: chsh -s $zsh_path";;
@@ -331,10 +331,12 @@ fi
 
 if [ ! -e "$HOME/.gitconfig.local" ]
 then
-  if [ -t 0 ]
+  # A failed read (EOF) or an empty answer writes nothing
+  if [ -t 0 ] &&
+    read -rp "  git author name: " git_name &&
+    read -rp "  git author email: " git_email &&
+    [ -n "$git_name" ] && [ -n "$git_email" ]
   then
-    read -rp "  git author name: " git_name
-    read -rp "  git author email: " git_email
     {
       printf '[user]\n\tname = %s\n\temail = %s\n' "$git_name" "$git_email"
       if [ -r "$HOME/.ssh/id_ed25519.pub" ]
@@ -348,6 +350,7 @@ then
     } > "$HOME/.gitconfig.local"
     info "wrote ~/.gitconfig.local"
   else
+    [ -t 0 ] && echo
     warn "no ~/.gitconfig.local; create one with your [user] name and email"
   fi
 fi
