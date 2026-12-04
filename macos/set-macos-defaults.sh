@@ -13,14 +13,17 @@ chflags nohidden ~/Library
 defaults write NSGlobalDomain KeyRepeat -int 1
 defaults write NSGlobalDomain InitialKeyRepeat -int 25
 
-# Leave Ctrl+arrows to apps (e.g. word movement in zsh, paragraph movement in
-# Emacs): turn off their Mission Control, Application windows, and
-# Spaces left/right shortcuts. Pairs are "shortcut-id key-code".
-for hotkey in "32 126" "33 125" "79 123" "81 124"
+# Leave Ctrl+arrows and Ctrl+Space to apps (e.g. word movement in zsh,
+# paragraph movement and set-mark in Emacs): turn off the Mission Control,
+# Application windows, Spaces left/right, and input source shortcuts.
+# Each is "shortcut-id character key-code modifiers".
+for hotkey in "32 65535 126 8650752" "33 65535 125 8650752" \
+  "79 65535 123 8650752" "81 65535 124 8650752" \
+  "60 32 49 262144" "61 32 49 786432"
 do
   set -- $hotkey
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
-    "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$2</integer><integer>8650752</integer></array><key>type</key><string>standard</string></dict></dict>"
+    "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$4</integer></array><key>type</key><string>standard</string></dict></dict>"
 done
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
