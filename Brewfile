@@ -23,15 +23,8 @@ brew 'emacs'
 brew 'cmake'
 brew 'clang-format'
 
-# Python
-brew 'uv'
-brew 'micromamba'
-
 # JS
 brew 'node'
-brew 'yarn'
-brew 'bun'
-brew 'typescript'
 
 # Media
 brew 'ffmpeg'
