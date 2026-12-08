@@ -4,9 +4,13 @@
 (setq user-full-name "Jacob Kahn")
 (setq user-mail-address "jacobkahn1@gmail.com")
 
-;; MELPA
+;; MELPA (prefer GNU / NonGNU ELPA releases over MELPA snapshots)
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(setq package-archive-priorities
+      '(("gnu"    . 20)
+        ("nongnu" . 10)
+        ("melpa"  . 0)))
 
 ;; Keep Customize (including package-selected-packages) out of stowed init.el.
 (setq custom-file (locate-user-emacs-file "custom.el"))
@@ -103,7 +107,9 @@
   "Enable built-in tree-sitter modes whose grammars are installed (Emacs 29-30)."
   (interactive)
   (dolist (entry '((css        css-mode        css-ts-mode)
+                   (java       java-mode       java-ts-mode)
                    (javascript javascript-mode js-ts-mode)
+                   (javascript js-mode         js-ts-mode)
                    (json       js-json-mode    json-ts-mode)
                    (python     python-mode     python-ts-mode)
                    (toml       conf-toml-mode  toml-ts-mode)))
@@ -132,6 +138,7 @@
                   go-mod-ts-mode
                   go-ts-mode
                   go-work-ts-mode
+                  java-ts-mode
                   js-ts-mode
                   json-ts-mode
                   mhtml-ts-mode
@@ -141,46 +148,86 @@
                   tsx-ts-mode
                   typescript-ts-mode
                   yaml-ts-mode))
+        ;; `interpreter-mode-alist' maps node/nodejs to `js-mode', which isn't
+        ;; in `treesit-major-mode-remap-alist'.
+        (add-to-list 'major-mode-remap-alist '(js-mode . js-ts-mode))
         (setopt treesit-auto-install-grammar 'ask))
     ;; Emacs 29-30: remap modes when grammars are present (e.g. from apt or
     ;; ~/.emacs.d/tree-sitter/), and define source URLs for manual installs via
-    ;; `M-x treesit-install-language-grammar'.
-    (setq treesit-language-source-alist
-          '((css "https://github.com/tree-sitter/tree-sitter-css")
-            (dockerfile "https://github.com/camdencheek/tree-sitter-dockerfile")
-            (go "https://github.com/tree-sitter/tree-sitter-go")
-            (gomod "https://github.com/camdencheek/tree-sitter-go-mod")
-            (javascript "https://github.com/tree-sitter/tree-sitter-javascript")
-            (jsdoc "https://github.com/tree-sitter/tree-sitter-jsdoc")
-            (json "https://github.com/tree-sitter/tree-sitter-json")
-            (python "https://github.com/tree-sitter/tree-sitter-python")
-            (rust "https://github.com/tree-sitter/tree-sitter-rust")
-            (toml "https://github.com/tree-sitter-grammars/tree-sitter-toml")
-            (tsx "https://github.com/tree-sitter/tree-sitter-typescript" nil "tsx/src")
-            (typescript "https://github.com/tree-sitter/tree-sitter-typescript" nil "typescript/src")
-            (yaml "https://github.com/tree-sitter-grammars/tree-sitter-yaml")))
+    ;; `M-x treesit-install-language-grammar'. Pin ABI-14 tags on older
+    ;; libtree-sitter (e.g. Ubuntu 24.04 / Emacs 29.3).
+    (let ((abi14 (and (fboundp 'treesit-library-abi-version)
+                      (<= (treesit-library-abi-version) 14))))
+      (setq treesit-language-source-alist
+            `((css        "https://github.com/tree-sitter/tree-sitter-css"         ,@(when abi14 '("v0.23.1")))
+              (dockerfile "https://github.com/camdencheek/tree-sitter-dockerfile"  ,@(when abi14 '("v0.2.0")))
+              (go         "https://github.com/tree-sitter/tree-sitter-go"          ,@(when abi14 '("v0.23.4")))
+              (gomod      "https://github.com/camdencheek/tree-sitter-go-mod"      ,@(when abi14 '("v1.1.0")))
+              (java       "https://github.com/tree-sitter/tree-sitter-java"        ,@(when abi14 '("v0.23.5")))
+              (javascript "https://github.com/tree-sitter/tree-sitter-javascript"  ,@(when abi14 '("v0.23.1")))
+              (jsdoc      "https://github.com/tree-sitter/tree-sitter-jsdoc"       ,@(when abi14 '("v0.23.2")))
+              (json       "https://github.com/tree-sitter/tree-sitter-json"        ,@(when abi14 '("v0.24.8")))
+              (python     "https://github.com/tree-sitter/tree-sitter-python"      ,@(when abi14 '("v0.23.6")))
+              (rust       "https://github.com/tree-sitter/tree-sitter-rust"        ,@(when abi14 '("v0.23.3")))
+              (toml       "https://github.com/tree-sitter-grammars/tree-sitter-toml" ,@(when abi14 '("v0.6.0")))
+              (tsx        "https://github.com/tree-sitter/tree-sitter-typescript"  ,(when abi14 "v0.23.2") "tsx/src")
+              (typescript "https://github.com/tree-sitter/tree-sitter-typescript"  ,(when abi14 "v0.23.2") "typescript/src")
+              (yaml       "https://github.com/tree-sitter-grammars/tree-sitter-yaml" ,@(when abi14 '("v0.6.1"))))))
     ;; Run after init.d/*.el so layers can append to `treesit-extra-load-path'.
     (add-hook 'after-init-hook #'my/enable-available-treesit-modes)))
 
-;; Modes not covered by built-ins (installed via NonGNU ELPA / MELPA)
-(when (require 'use-package nil t)
-  (use-package markdown-mode
-    :ensure t
-    :mode (("\\.markdown\\'" . markdown-mode)
-           ("\\.md\\'"       . markdown-mode)
-           ("README\\.md\\'" . gfm-mode)))
-  (use-package git-modes
-    :ensure t
-    :defer t)
-  (use-package protobuf-mode
-    :ensure t
-    :defer t)
-  (use-package bazel
-    :ensure t
-    :defer t)
-  (use-package terraform-mode
-    :ensure t
-    :defer t))
+;; Modes not covered by built-ins (NonGNU ELPA / MELPA, or distro elpa-* packages).
+;; Layers (init.d/*.el) can set `my/install-elpa-packages' to nil to skip network
+;; installs (e.g. when using distro packages or under corp software guidelines).
+(defvar my/install-elpa-packages t
+  "When non-nil, install missing packages in `my/elpa-packages' from ELPA/MELPA.")
+
+(defvar my/elpa-packages
+  '((markdown-mode  "markdown-mode")
+    (git-modes      "git-modes" "gitignore-mode")
+    (protobuf-mode  "protobuf-mode")
+    (bazel          "bazel" "bazel-mode")
+    (terraform-mode "terraform-mode"))
+  "Alist of (PACKAGE . LIBRARIES) to ensure if none of LIBRARIES are on `load-path'.")
+
+(defun my/setup-extra-modes ()
+  "Install missing `my/elpa-packages' (if enabled) and wire extra mode associations."
+  (when my/install-elpa-packages
+    (let (missing)
+      (dolist (entry my/elpa-packages)
+        (let ((pkg (car entry))
+              (libs (cdr entry)))
+          (unless (or (package-installed-p pkg)
+                      (let ((found nil))
+                        (dolist (lib libs found)
+                          (when (locate-library lib)
+                            (setq found t)))))
+            (push pkg missing))))
+      (setq missing (nreverse missing))
+      (when missing
+        (unless package-archive-contents
+          (condition-case err
+              (package-refresh-contents)
+            (error
+             (message "Skipping package install (archive refresh failed: %s)"
+                      (error-message-string err)))))
+        (when package-archive-contents
+          (dolist (pkg missing)
+            (when (assoc pkg package-archive-contents)
+              (condition-case err
+                  (package-install pkg)
+                (error
+                 (message "Failed to install %s: %s"
+                          pkg (error-message-string err))))))))))
+  (when (locate-library "markdown-mode")
+    (autoload 'markdown-mode "markdown-mode" nil t)
+    (autoload 'gfm-mode "markdown-mode" nil t)
+    (add-to-list 'auto-mode-alist '("\\.markdown\\'" . markdown-mode))
+    (add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-mode))
+    (add-to-list 'auto-mode-alist '("README\\.md\\'" . gfm-mode))))
+
+;; Run after init.d/*.el so layers can override `my/install-elpa-packages'.
+(add-hook 'after-init-hook #'my/setup-extra-modes)
 
 ;; In tmux, copy kills to the system clipboard (OSC 52, which tmux forwards)
 (setq xterm-tmux-extra-capabilities '(modifyOtherKeys setSelection))
