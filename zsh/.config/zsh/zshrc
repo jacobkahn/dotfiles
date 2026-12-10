@@ -41,6 +41,8 @@ zstyle ':completion:*' list-colors ''
 
 # Keys: emacs mode, up/down search history by prefix
 bindkey -e
+# Word commands stop at punctuation: ^W on ~/.dotfiles leaves ~/.
+WORDCHARS=''
 autoload -U up-line-or-beginning-search down-line-or-beginning-search
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
